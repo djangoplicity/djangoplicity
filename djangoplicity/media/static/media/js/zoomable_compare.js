@@ -21,7 +21,9 @@
 // If the page has annotations (a Zoomify pyramid with transparent PNG
 // tiles), they are one more tiled image, always on top of image 1 and 2 and
 // not part of the crossfade: only their button shows or hides them. They
-// start hidden.
+// start hidden. If the page sets window.zoomableAnnotationsLoading (see
+// multiwavelength-annotations.js in the site), they are added almost
+// invisible and only shown once all the tiles of the view are in.
 //
 // With ?embed=1 the page is in an iframe of the detail page (see
 // multiwavelength.js in the site). It then talks to that page with
@@ -49,6 +51,8 @@
   var annotations = null;       // Annotations as the view rendered them, or null
   var annotationsItem = null;   // Their tiled image, once added to the viewer
   var annotationsShown = false;
+  var annotationsLoading = null;   // Optional loading hook of the page, or null
+  var annotationsLoaded = false;
   var ui = {};
 
   // Functions to read and use the image data from the page.
@@ -125,24 +129,53 @@
     });
   }
 
+  function annotationsHiddenOpacity() {
+    if (annotationsLoading) {
+      return annotationsLoading.hidden;
+    }
+    return 0;
+  }
+
+  // Shown only once loaded and turned on with the button.
+  function annotationsOpacity() {
+    if (annotationsLoaded && annotationsShown) {
+      return 1;
+    }
+    return annotationsHiddenOpacity();
+  }
+
   // The OpenSeadragon version on the page writes .jpg in every Zoomify tile
   // address, and the annotation tiles are PNG. Not in tiledImages, so the
   // crossfade, the loading and the error messages leave them alone; if they
-  // cannot be added their button is hidden.
+  // cannot be added their button is hidden. With the loading hook of the
+  // page they stay hidden until it says they are loaded; without it they
+  // count as loaded once added.
   function addAnnotations() {
     var source = new OpenSeadragon.ZoomifyTileSource(tileSource(annotations));
     var jpg = source.getTileUrl;
     source.getTileUrl = function (level, x, y) {
       return jpg.call(source, level, x, y).replace(/\.jpg$/, '.png');
     };
+    if (annotationsLoading) {
+      annotationsLoading.prepareSource(source);
+    }
     viewer.addTiledImage({
       tileSource: source,
       x: 0,
       y: 0,
       width: 1,
-      opacity: annotationsShown ? 1 : 0,
+      opacity: annotationsHiddenOpacity(),
       success: function (event) {
         annotationsItem = event.item;
+        if (annotationsLoading) {
+          annotationsLoading.watch(annotationsItem, function () {
+            annotationsLoaded = true;
+            annotationsItem.setOpacity(annotationsOpacity());
+          });
+        } else {
+          annotationsLoaded = true;
+          annotationsItem.setOpacity(annotationsOpacity());
+        }
         placeTiledImages();
       },
       error: function () {
@@ -418,7 +451,7 @@
       ui.annotations.setAttribute('aria-pressed', annotationsShown ? 'true' : 'false');
       ui.annotations.textContent = ui.annotations.getAttribute(annotationsShown ? 'data-label-on' : 'data-label-off');
       if (annotationsItem) {
-        annotationsItem.setOpacity(annotationsShown ? 1 : 0);
+        annotationsItem.setOpacity(annotationsOpacity());
       }
     });
   }
@@ -516,6 +549,7 @@
   function init() {
     var layers = readLayers();
     annotations = readAnnotations();
+    annotationsLoading = window.zoomableAnnotationsLoading || null;
     var main = layers.filter(function (layer) { return layer.is_main; })[0] || layers[0];
     if (!main) {
       return;
