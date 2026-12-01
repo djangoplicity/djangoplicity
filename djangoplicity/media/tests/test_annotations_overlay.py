@@ -388,8 +388,8 @@ class AnnotationsCompareViewTestCase( _TempMediaMixin, TestCase ):
 
             header = html.split( '<header class="zc-bar zc-top">', 1 )[1].split( '</header>', 1 )[0]
             self.assertIn( 'data-zc-annotations aria-pressed="false"', header )
-            self.assertIn( '>Annotations OFF</button>', header )
-            self.assertIn( 'data-label-off="Annotations OFF"', header )
+            self.assertIn( 'zc-switch', header )
+            self.assertIn( '<span>Annotations</span>', header )
             annotations = self._annotations_json( html )
             self.assertEqual( ( annotations['width'], annotations['height'] ), ( 60000, 30000 ) )
             self.assertTrue( annotations['tiles_url'].endswith( '/%s/%s/' % ( FORMAT, MWL_ID ) ) )

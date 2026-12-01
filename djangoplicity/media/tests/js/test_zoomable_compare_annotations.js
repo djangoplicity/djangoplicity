@@ -98,14 +98,10 @@ function load({ annotations = ANNOTATIONS, search = '', loading = null } = {}) {
     loading: element(),
     error: element(),
     zoomIn: element(), zoomOut: element(), home: element(),
-    annotations: annotations ? element({
-      'aria-pressed': 'false', 'data-label-on': 'Annotations ON', 'data-label-off': 'Annotations OFF' }) : null,
+    annotations: annotations ? element({ 'aria-pressed': 'false' }) : null,
   };
   ui.slider.value = '0.5';
   ui.error.hidden = true;
-  if (ui.annotations) {
-    ui.annotations.textContent = 'Annotations OFF';
-  }
   const selectors = {
     '.zc-strip': ui.strip,
     '[data-zc-fade]': ui.fade,
@@ -251,7 +247,6 @@ test('AC7: the button is the only thing that hides and shows the overlay', () =>
 
   button.dispatch('click');
   assert.strictEqual(button.getAttribute('aria-pressed'), 'true');
-  assert.strictEqual(button.textContent, 'Annotations ON');
   assert.strictEqual(overlay.opacity, 1);
 
   // Crossfade and image changes leave it shown
@@ -263,7 +258,6 @@ test('AC7: the button is the only thing that hides and shows the overlay', () =>
 
   button.dispatch('click');
   assert.strictEqual(button.getAttribute('aria-pressed'), 'false');
-  assert.strictEqual(button.textContent, 'Annotations OFF');
   assert.strictEqual(overlay.opacity, 0);
 });
 
@@ -376,7 +370,6 @@ test('Hook: turned off after loading, it goes back to 0.001 and not 0', () => {
   assert.strictEqual(overlay.opacity, 1);
   button.dispatch('click');
   assert.strictEqual(button.getAttribute('aria-pressed'), 'false');
-  assert.strictEqual(button.textContent, 'Annotations OFF');
   assert.strictEqual(overlay.opacity, 0.001);
   assert.strictEqual(page.world.items[page.world.items.length - 1], overlay);
 });
