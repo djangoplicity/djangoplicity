@@ -441,7 +441,8 @@
     }, true);
   }
 
-  // The label says whether the annotations are on screen.
+  // A switch: aria-pressed says whether the annotations are on screen, and
+  // the CSS draws the switch from it.
   function bindAnnotationsButton() {
     if (!ui.annotations) {
       return;
@@ -449,7 +450,6 @@
     ui.annotations.addEventListener('click', function () {
       annotationsShown = !annotationsShown;
       ui.annotations.setAttribute('aria-pressed', annotationsShown ? 'true' : 'false');
-      ui.annotations.textContent = ui.annotations.getAttribute(annotationsShown ? 'data-label-on' : 'data-label-off');
       if (annotationsItem) {
         annotationsItem.setOpacity(annotationsOpacity());
       }

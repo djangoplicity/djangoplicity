@@ -36,6 +36,17 @@ analytics, etc. in the extra_head block.
             inset: 0;
         }
 
+        /* A click on the image zooms in, so the cursor is a magnifier;
+           OpenSeadragon's canvas would otherwise show the arrow */
+        #zoom,
+        #zoom .openseadragon-canvas {
+            cursor: zoom-in;
+        }
+
+        #zoom .openseadragon-canvas:active {
+            cursor: grabbing;
+        }
+
         .zc-bar {
             position: absolute;
             left: 0;
@@ -119,6 +130,43 @@ analytics, etc. in the extra_head block.
 
         .zc-btn[hidden] {
             display: none;
+        }
+
+        /* On/off switch (annotations): the knob slides right and the track
+           lights up while on */
+        .zc-switch-track {
+            position: relative;
+            width: 30px;
+            height: 16px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .3);
+            transition: background-color 200ms ease;
+        }
+
+        .zc-switch-knob {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #fff;
+            transition: transform 200ms ease;
+        }
+
+        .zc-switch[aria-pressed="true"] .zc-switch-track {
+            background: #00b0d3;
+        }
+
+        .zc-switch[aria-pressed="true"] .zc-switch-knob {
+            transform: translateX(14px);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .zc-switch-track,
+            .zc-switch-knob {
+                transition: none;
+            }
         }
 
         /* Shown while the tiles of an image are loading, or when they fail */
@@ -398,8 +446,12 @@ analytics, etc. in the extra_head block.
         </button>
         {% if annotations %}
         {# zoomable_compare.js hides it if the annotations cannot be loaded #}
-        <button type="button" class="zc-btn" data-zc-annotations aria-pressed="false"
-                data-label-on="{% trans 'Annotations ON' %}" data-label-off="{% trans 'Annotations OFF' %}">{% trans "Annotations OFF" %}</button>
+        {# A switch: the track and its knob show whether the annotations are on (aria-pressed) #}
+        <button type="button" class="zc-btn zc-switch" data-zc-annotations aria-pressed="false"
+                title="{% trans 'Show or hide the annotations' %}">
+            <span>{% trans "Annotations" %}</span>
+            <span class="zc-switch-track" aria-hidden="true"><span class="zc-switch-knob"></span></span>
+        </button>
         {% endif %}
     </header>
 
