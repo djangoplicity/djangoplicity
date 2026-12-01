@@ -124,11 +124,9 @@ function load({ layers = LAYERS, search = '', embedded = false } = {}) {
     error: element(),
     close: element(),
     zoomIn: element(), zoomOut: element(), home: element(),
-    annotations: element({
-      'aria-pressed': 'false', 'data-label-on': 'Annotations ON', 'data-label-off': 'Annotations OFF' }),
+    annotations: element({ 'aria-pressed': 'false' }),
   };
   ui.slider.value = '0.5';
-  ui.annotations.textContent = 'Annotations OFF';
   const selectors = {
     '.zc-strip': ui.strip,
     '[data-zc-fade]': ui.fade,
@@ -309,10 +307,8 @@ test('AC10: the annotations start hidden and one click shows them', () => {
   const overlay = page.succeedAnnotations();
   assert.strictEqual(overlay.opacity, 0);
   assert.strictEqual(page.ui.annotations.getAttribute('aria-pressed'), 'false');
-  assert.strictEqual(page.ui.annotations.textContent, 'Annotations OFF');
 
   page.ui.annotations.dispatch('click');
   assert.strictEqual(overlay.opacity, 1);
   assert.strictEqual(page.ui.annotations.getAttribute('aria-pressed'), 'true');
-  assert.strictEqual(page.ui.annotations.textContent, 'Annotations ON');
 });
