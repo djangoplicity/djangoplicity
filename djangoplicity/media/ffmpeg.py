@@ -32,8 +32,9 @@ BT709 = ['-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt7
 AAC_AUDIO = ['-c:a', 'aac', '-b:a', '320k']
 # HD and portrait formats are always 29.97 fps
 FPS_2997 = ['-r', '30000/1001']
-# Crop the central 9:16 part of the master (even width) and scale it to 1080x1920
-PORTRAIT_CROP = 'crop=trunc(ih*9/16/2)*2:ih,scale=1080:1920:flags=spline'
+# Crop the central 9:16 part of the master (even width), scale it to 1080x1920
+# and force square pixels (scale would otherwise keep the crop's DAR via a non-1:1 SAR)
+PORTRAIT_CROP = 'crop=trunc(ih*9/16/2)*2:ih,scale=1080:1920:flags=spline,setsar=1'
 
 # Extension and ffmpeg output options for each derived format
 # (based on scripts/encode_UHD_and_HD_formats.sh)
