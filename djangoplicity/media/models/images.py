@@ -508,19 +508,31 @@ class Image( ArchiveModel, TranslationModel, ContentDeliveryModel, CropModel ):
     def get_spatial_scale_float( self, om=True ):
         return [float(x) for x in self._field_to_python( 'spatial_scale' )]
 
-    def get_dec_verbose( self, om=True):
+    def get_dec_verbose(self, om=True):
         sr = self.get_spatial_reference_value()
         if not sr:
             return ''
         deg = float(sr[1])
         if deg > 90 or deg < -90:
             return ''
-        d = int(deg)
-        m = abs(deg - d) * 60
-        s = m - int(m)
-        m = int(m)
-        s = s * 60
-        return '%d&deg %d\' %.2f"' % (d, m, s) if om else '%d %d %.2f' % (d, m, s)
+
+        sign = '-' if deg < 0 else ''
+        abs_deg = abs(deg)
+        d = int(abs_deg)
+        rem_m = (abs_deg - d) * 60
+        m = int(rem_m)
+        s = (rem_m - m) * 60
+
+        if round(s, 2) >= 60.0:
+            s = 0.0
+            m += 1
+        if m >= 60:
+            m = 0
+            d += 1
+
+        if om:
+            return '%s%d&deg %d\' %.2f"' % (sign, d, m, s)
+        return '%s%d %d %.2f' % (sign, d, m, s)
 
     def get_fov_verbose( self ):
         scale = self.get_spatial_scale_float()
